@@ -44,18 +44,17 @@ npm install
 
 ### 3. Configure environment
 
-The `.env` file is already set up for the Docker container:
+Create a `.env` file in the root directory. You can use `.env.example` as a template:
 
+```bash
+cp .env.example .env
 ```
-DB_USER=admin
-DB_HOST=localhost
-DB_NAME=soporte_tecnico
-DB_PASSWORD=password123
-DB_PORT=5432
-JWT_SECRET=electrotech_super_secret_key_2026
-SALT_ROUNDS=12
-PORT=3000
-```
+
+Then update the `.env` file with your actual values:
+- `DB_PASSWORD` — your PostgreSQL password
+- `JWT_SECRET` — a secure random string for token signing
+
+**Important:** Never commit the `.env` file to version control. It is already listed in `.gitignore`.
 
 ### 4. Run the database seed
 
@@ -73,14 +72,7 @@ npm start
 
 Open `http://localhost:3000` in your browser.
 
-## Test Credentials
-
-| Role | Email | Password |
-|------|-------|----------|
-| L1 | carlos.mendez@electrotech.com | l1pass123 |
-| L1 | ana.garcia@electrotech.com | l1pass456 |
-| L2 | roberto.fuentes@electrotech.com | l2pass123 |
-| L2 | maria.rodriguez@electrotech.com | l2pass456 |
+Test credentials are printed to the console after running `npm run seed`. Use those credentials to log in to the system.
 
 ## How It Works
 
