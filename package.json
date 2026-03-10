@@ -1,0 +1,23 @@
+{
+  "name": "sistema-de-soporte-tecnico",
+  "version": "1.0.0",
+  "description": "Technical support ticket system for ElectroTech",
+  "main": "src/server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "seed": "node src/database/seed.js"
+  },
+  "author": "Luis Diego Oliva Castañeda",
+  "license": "ISC",
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "cors": "^2.8.6",
+    "dotenv": "^17.3.1",
+    "express": "^5.2.1",
+    "jsonwebtoken": "^9.0.3",
+    "pg": "^8.18.0",
+    "uuid": "^11.1.0"
+  }
+}

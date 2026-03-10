@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ElectroTech — Support System</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+  <!-- ===== LOGIN SCREEN ===== -->
+  <div id="login-screen" class="screen">
+    <div class="login-card">
+      <div class="login-logo">
+        <span class="logo-icon">⚡</span>
+        <h1>ElectroTech</h1>
+        <p>Technical Support System</p>
+      </div>
+      <form id="login-form">
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input type="email" id="email" placeholder="your@email.com" required />
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" placeholder="••••••••" required />
+        </div>
+        <div id="login-error" class="error-msg hidden"></div>
+        <button type="submit" class="btn btn-primary btn-full">Sign In</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== MAIN APP ===== -->
+  <div id="app-screen" class="screen hidden">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <span class="logo-icon">⚡</span>
+        <span class="sidebar-title">ElectroTech</span>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="#" class="nav-item active" data-view="dashboard">
+          <span class="nav-icon">🎫</span> Tickets
+        </a>
+        <a href="#" class="nav-item" data-view="new-ticket" id="nav-new-ticket">
+          <span class="nav-icon">➕</span> New Ticket
+        </a>
+        <a href="#" class="nav-item" data-view="register" id="nav-register">
+          <span class="nav-icon">👤</span> Register Agent
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="user-info">
+          <div class="user-avatar" id="user-avatar">?</div>
+          <div>
+            <div class="user-name" id="sidebar-user-name">Loading...</div>
+            <div class="user-role" id="sidebar-user-role">--</div>
+          </div>
+        </div>
+        <button id="logout-btn" class="btn btn-ghost btn-full">Sign Out</button>
+      </div>
+    </aside>
+
+    <!-- Main content -->
+    <main class="main-content">
+
+      <!-- DASHBOARD VIEW -->
+      <div id="view-dashboard" class="view active">
+        <div class="view-header">
+          <div>
+            <h2>Tickets</h2>
+            <p id="dashboard-subtitle" class="subtitle">All open tickets</p>
+          </div>
+          <div class="header-actions">
+            <select id="status-filter" class="select-input">
+              <option value="">All statuses</option>
+              <option value="OPEN">Open</option>
+              <option value="IN_PROGRESS">In Progress</option>
+              <option value="ESCALATED">Escalated</option>
+              <option value="CLOSED">Closed</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="ticket-list" class="ticket-list">
+          <div class="loading">Loading tickets…</div>
+        </div>
+      </div>
+
+      <!-- NEW TICKET VIEW -->
+      <div id="view-new-ticket" class="view hidden">
+        <div class="view-header">
+          <h2>Create New Ticket</h2>
+        </div>
+        <form id="new-ticket-form" class="form-card">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Customer</label>
+              <select id="ticket-customer" required>
+                <option value="">— Select customer —</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Product</label>
+              <select id="ticket-product" required disabled>
+                <option value="">— Select product —</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Subject</label>
+            <input type="text" id="ticket-subject" placeholder="Brief description of the issue" required />
+          </div>
+          <div class="form-group">
+            <label>Description</label>
+            <textarea id="ticket-description" rows="4" placeholder="Detailed description of the problem…" required></textarea>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Type</label>
+              <select id="ticket-type" required>
+                <option value="">— Select type —</option>
+                <option value="INCIDENT">Incident</option>
+                <option value="SERVICE_REQUEST">Service Request</option>
+                <option value="BUG">Bug</option>
+                <option value="OTHER">Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Impact</label>
+              <select id="ticket-impact" required>
+                <option value="">— Select impact —</option>
+                <option value="LOW">Low</option>
+                <option value="MEDIUM">Medium</option>
+                <option value="HIGH">High</option>
+                <option value="CRITICAL">Critical</option>
+              </select>
+            </div>
+          </div>
+          <div id="new-ticket-error" class="error-msg hidden"></div>
+          <div class="form-actions">
+            <button type="button" class="btn btn-ghost" onclick="showView('dashboard')">Cancel</button>
+            <button type="submit" class="btn btn-primary">Create Ticket</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- REGISTER AGENT VIEW -->
+      <div id="view-register" class="view hidden">
+        <div class="view-header">
+          <h2>Register Agent</h2>
+        </div>
+        <form id="register-form" class="form-card" style="max-width:500px">
+          <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" id="reg-name" placeholder="Agent full name" required />
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="reg-email" placeholder="agent@electrotech.com" required />
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="reg-password" placeholder="Min. 8 characters" required />
+          </div>
+          <div class="form-group">
+            <label>Role</label>
+            <select id="reg-role" required>
+              <option value="">— Select role —</option>
+              <option value="L1">L1 — First Level</option>
+              <option value="L2">L2 — Specialist</option>
+            </select>
+          </div>
+          <div id="register-error" class="error-msg hidden"></div>
+          <div id="register-success" class="success-msg hidden"></div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Register Agent</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- TICKET DETAIL VIEW -->
+      <div id="view-ticket-detail" class="view hidden">
+        <div class="view-header">
+          <button class="btn btn-ghost" onclick="showView('dashboard')">← Back</button>
+          <div id="detail-actions" class="header-actions"></div>
+        </div>
+
+        <div class="detail-layout">
+          <!-- Left: ticket info + comments -->
+          <div class="detail-main">
+            <div class="detail-card">
+              <div class="detail-meta">
+                <span id="detail-level-badge" class="badge"></span>
+                <span id="detail-status-badge" class="badge"></span>
+                <span id="detail-impact-badge" class="badge"></span>
+                <span id="detail-type-badge" class="badge badge-outline"></span>
+              </div>
+              <h2 id="detail-subject"></h2>
+              <p class="detail-customer" id="detail-customer"></p>
+              <p class="detail-description" id="detail-description"></p>
+              <div class="detail-dates">
+                <span id="detail-created"></span>
+                <span id="detail-updated"></span>
+              </div>
+            </div>
+
+            <!-- Comments -->
+            <div class="comments-section">
+              <h3>Activity Log</h3>
+              <div id="comments-list" class="comments-list"></div>
+              <form id="comment-form" class="comment-form">
+                <textarea id="comment-input" rows="3" placeholder="Write a comment…" required></textarea>
+                <div id="comment-error" class="error-msg hidden"></div>
+                <button type="submit" class="btn btn-primary">Post Comment</button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Right: sidebar info -->
+          <aside class="detail-sidebar">
+            <div class="detail-card">
+              <h4>Ticket Info</h4>
+              <dl class="info-list">
+                <dt>Product</dt><dd id="info-product">—</dd>
+                <dt>Customer</dt><dd id="info-customer">—</dd>
+                <dt>Assigned To</dt><dd id="info-assigned">—</dd>
+                <dt>Level</dt><dd id="info-level">—</dd>
+                <dt>Status</dt><dd id="info-status">—</dd>
+                <dt>Opened</dt><dd id="info-created">—</dd>
+              </dl>
+            </div>
+
+            <div class="detail-card" id="change-status-card">
+              <h4>Change Status</h4>
+              <select id="status-select" class="select-input">
+                <option value="OPEN">Open</option>
+                <option value="IN_PROGRESS">In Progress</option>
+                <option value="ESCALATED">Escalated</option>
+                <option value="CLOSED">Closed</option>
+              </select>
+              <button id="save-status-btn" class="btn btn-primary btn-full" style="margin-top:8px">Save Status</button>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
