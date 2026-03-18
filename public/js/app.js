@@ -1,29 +1,50 @@
 const API = '/api';
 
-let currentUser = null;
-let currentTicketId = null;
-let allTickets = [];
+// Global state variables
+let currentUser = null;        // Logged-in user object
+let currentTicketId = null;    // Currently viewed ticket ID
+let allTickets = [];           // Cache of all retrieved tickets
 
 // =========================================================
-// Auth helpers
+// Auth helpers - Handle user authentication and sessions
 // =========================================================
 
+/**
+ * Helper: getToken
+ * Retrieves the JWT token from localStorage
+ * @returns {string|null} - JWT token or null if not found
+ */
 function getToken() {
   return localStorage.getItem('token');
 }
 
+/**
+ * Helper: saveSession
+ * Saves user data and JWT token to localStorage and global state
+ * @param {Object} user - User object with id, fullName, email, role
+ * @param {string} token - JWT authentication token
+ */
 function saveSession(user, token) {
   localStorage.setItem('token', token);
   localStorage.setItem('user', JSON.stringify(user));
   currentUser = user;
 }
 
+/**
+ * Helper: clearSession
+ * Removes user session data from localStorage and global state
+ */
 function clearSession() {
   localStorage.removeItem('token');
   localStorage.removeItem('user');
   currentUser = null;
 }
 
+/**
+ * Helper: loadSession
+ * Loads user session from localStorage if it exists
+ * @returns {boolean} - True if session loaded successfully, false otherwise
+ */
 function loadSession() {
   const token = getToken();
   const userData = localStorage.getItem('user');
@@ -35,14 +56,25 @@ function loadSession() {
 }
 
 // =========================================================
-// API request wrapper
+// API request wrapper - Handles all HTTP requests to backend
 // =========================================================
 
+/**
+ * Helper: request
+ * Makes an HTTP request to the API with authentication token
+ * Automatically includes JWT token in Authorization header
+ * @param {string} method - HTTP method (GET, POST, PATCH, DELETE)
+ * @param {string} path - API endpoint path
+ * @param {Object|null} body - Request body for POST/PATCH requests
+ * @returns {Promise<Object>} - Response data from API
+ * @throws {Error} - Throws error if request fails
+ */
 async function request(method, path, body = null) {
   const opts = {
     method,
     headers: { 'Content-Type': 'application/json' },
   };
+  // Add JWT token to Authorization header if available
   const token = getToken();
   if (token) opts.headers['Authorization'] = `Bearer ${token}`;
   if (body) opts.body = JSON.stringify(body);
@@ -55,33 +87,49 @@ async function request(method, path, body = null) {
 }
 
 // =========================================================
-// View navigation
+// View navigation - Switch between different app screens
 // =========================================================
 
+/**
+ * Helper: showView
+ * Switches to a specific view/screen and hides others
+ * Handles loading data for views that need it (dashboard, new-ticket)
+ * @param {string} name - View name (dashboard, ticket-detail, new-ticket, register)
+ */
 function showView(name) {
+  // Hide all views and remove active state
   document.querySelectorAll('.view').forEach(v => {
     v.classList.remove('active');
     v.classList.add('hidden');
   });
   document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
 
+  // Show requested view
   const view = document.getElementById(`view-${name}`);
   if (view) {
     view.classList.remove('hidden');
     view.classList.add('active');
   }
 
+  // Highlight nav item for current view
   const navItem = document.querySelector(`[data-view="${name}"]`);
   if (navItem) navItem.classList.add('active');
 
+  // Load view-specific data
   if (name === 'dashboard') loadTickets();
   if (name === 'new-ticket') loadCustomersForForm();
 }
 
 // =========================================================
-// UI helpers
+// UI helpers - Utility functions for displaying information
 // =========================================================
 
+/**
+ * Helper: showError
+ * Displays an error message in a specified element
+ * @param {string} elementId - ID of element to display error in
+ * @param {string} message - Error message to show
+ */
 function showError(elementId, message) {
   const el = document.getElementById(elementId);
   if (!el) return;
@@ -89,11 +137,22 @@ function showError(elementId, message) {
   el.classList.remove('hidden');
 }
 
+/**
+ * Helper: hideError
+ * Hides an error message element
+ * @param {string} elementId - ID of element to hide
+ */
 function hideError(elementId) {
   const el = document.getElementById(elementId);
   if (el) el.classList.add('hidden');
 }
 
+/**
+ * Helper: showSuccess
+ * Displays a success message that auto-hides after 4 seconds
+ * @param {string} elementId - ID of element to display success in
+ * @param {string} message - Success message to show
+ */
 function showSuccess(elementId, message) {
   const el = document.getElementById(elementId);
   if (!el) return;
@@ -102,14 +161,32 @@ function showSuccess(elementId, message) {
   setTimeout(() => el.classList.add('hidden'), 4000);
 }
 
+/**
+ * Helper: statusBadgeClass
+ * Returns CSS class name for status badge styling
+ * @param {string} status - Ticket status
+ * @returns {string} - CSS class name
+ */
 function statusBadgeClass(status) {
   return `badge-${status.toLowerCase()}`;
 }
 
+/**
+ * Helper: impactBadgeClass
+ * Returns CSS class name for impact badge styling
+ * @param {string} impact - Ticket impact level
+ * @returns {string} - CSS class name
+ */
 function impactBadgeClass(impact) {
   return `badge-${impact.toLowerCase()}`;
 }
 
+/**
+ * Helper: formatDate
+ * Formats ISO date string into human-readable format
+ * @param {string} dateStr - ISO date string
+ * @returns {string} - Formatted date and time
+ */
 function formatDate(dateStr) {
   if (!dateStr) return '—';
   return new Date(dateStr).toLocaleString('en-US', {
@@ -118,15 +195,26 @@ function formatDate(dateStr) {
   });
 }
 
+/**
+ * Helper: initials
+ * Generates initials from a person's name for avatar display
+ * @param {string} name - Full name
+ * @returns {string} - Two-letter initials in uppercase
+ */
 function initials(name) {
   if (!name) return '?';
   return name.split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase();
 }
 
 // =========================================================
-// Login
+// Login and Authentication UI
 // =========================================================
 
+/**
+ * Event listener: login-form submit
+ * Handles user login with email and password validation
+ * Authenticates user and transitions to main app view on success
+ */
 document.getElementById('login-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   hideError('login-error');
@@ -143,6 +231,11 @@ document.getElementById('login-form').addEventListener('submit', async (e) => {
   }
 });
 
+/**
+ * Function: enterApp
+ * Initializes the main app view after successful login
+ * Sets up user profile display, role-based UI restrictions, and shows dashboard
+ */
 function enterApp() {
   document.getElementById('login-screen').classList.add('hidden');
   document.getElementById('app-screen').classList.remove('hidden');
@@ -151,7 +244,7 @@ function enterApp() {
   document.getElementById('sidebar-user-role').textContent = currentUser.role === 'L1' ? 'L1 — First Level' : 'L2 — Specialist';
   document.getElementById('user-avatar').textContent = initials(currentUser.fullName);
 
-  // L2 cannot create tickets
+  // L2 agents cannot create tickets or register new users
   if (currentUser.role === 'L2') {
     document.getElementById('nav-new-ticket').style.display = 'none';
     document.getElementById('nav-register').style.display = 'none';
@@ -161,6 +254,10 @@ function enterApp() {
   showView('dashboard');
 }
 
+/**
+ * Event listener: logout-btn click
+ * Logs out user by clearing session and returning to login screen
+ */
 document.getElementById('logout-btn').addEventListener('click', () => {
   clearSession();
   document.getElementById('app-screen').classList.add('hidden');

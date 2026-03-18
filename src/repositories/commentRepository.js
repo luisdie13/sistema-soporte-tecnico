@@ -1,6 +1,13 @@
 import pool from '../config/db.js';
 
 class CommentRepository {
+  /**
+   * Repository method: findByTicket
+   * Retrieves all comments for a specific ticket with author information
+   * Comments are ordered chronologically (oldest first)
+   * @param {string} ticketId - Ticket ID (UUID)
+   * @returns {Array} - Array of comment objects with author details
+   */
   async findByTicket(ticketId) {
     const { rows } = await pool.query(
       `SELECT
@@ -18,6 +25,12 @@ class CommentRepository {
     return rows;
   }
 
+  /**
+   * Repository method: create
+   * Creates a new comment on a ticket
+   * @param {Object} data - Comment data including ticketId, userId, content
+   * @returns {Object} - Created comment object
+   */
   async create({ ticketId, userId, content }) {
     const { rows } = await pool.query(
       `INSERT INTO comments (ticket_id, user_id, content)

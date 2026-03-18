@@ -3,6 +3,7 @@ import pkg from 'pg';
 
 const { Pool } = pkg;
 
+// PostgreSQL connection pool for database seeding
 const pool = new Pool({
   user: 'admin',
   host: 'localhost',
@@ -11,12 +12,24 @@ const pool = new Pool({
   port: 5433,
 });
 
+/**
+ * Utility function: hashPassword
+ * Generates a salt and hashes a plain text password using bcrypt
+ * @param {string} plainPassword - Plain text password to hash
+ * @returns {Object} - Object containing hash and salt
+ */
 async function hashPassword(plainPassword) {
   const salt = await bcrypt.genSalt(parseInt(process.env.SALT_ROUNDS) || 12);
   const hash = await bcrypt.hash(plainPassword, salt);
   return { hash, salt };
 }
 
+/**
+ * Main seed function
+ * Creates database tables and populates them with initial test data
+ * Tables created: customers, users, products, tickets, comments
+ * Includes sample customers, products, and test user accounts
+ */
 async function seed() {
   const client = await pool.connect();
   try {
@@ -169,3 +182,4 @@ async function seed() {
 }
 
 seed();
+  
