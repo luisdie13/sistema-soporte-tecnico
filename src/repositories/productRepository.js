@@ -64,17 +64,6 @@ class ProductRepository {
     return rows[0];
   }
 
-  /**
-   * Repository method: softDelete
-   * Soft-deletes a product by setting deleted_at timestamp (does not remove from database)
-   * @param {string} productId - Product ID (UUID)
-   */
-  async softDelete(productId) {
-    await pool.query(
-      'UPDATE products SET deleted_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP WHERE product_id = $1',
-      [productId]
-    );
-  }
 }
 
 export default new ProductRepository();

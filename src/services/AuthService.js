@@ -1,44 +1,16 @@
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
-import { config } from 'dotenv';
-import { fileURLToPath } from 'url';
-import { dirname, resolve } from 'path';
 import userRepository from '../repositories/userRepository.js';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-// Load environment variables containing JWT secret and salt rounds
-config({ path: resolve(__dirname, '../../.env') });
-
 class AuthService {
-  /**
-   * Service method: register
-   * Creates a new user account with bcrypt hashed password
-   * @param {string} fullName - User's full name
-   * @param {string} email - User's email (must be unique)
-   * @param {string} password - User's plain text password
-   * @param {string} role - User role ('L1' or 'L2')
-   * @returns {Object} - Created user object
-   */
   async register(fullName, email, password, role) {
-    // Check if email already exists
     const existing = await userRepository.findByEmail(email);
     if (existing) throw new Error('Email already registered');
 
-    // Generate salt and hash the password
-    const salt = await bcrypt.genSalt(parseInt(process.env.SALT_ROUNDS));
-    const hash = await bcrypt.hash(password, salt);
+    const saltRounds = parseInt(process.env.SALT_ROUNDS) || 12;
+    const passwordHash = await bcrypt.hash(password, saltRounds);
 
-    // Create user in database with hashed password
-    const newUser = await userRepository.createUser({
-      fullName,
-      email,
-      passwordHash: hash,
-      passwordSalt: salt,
-      role,
-    });
-
-    return newUser;
+    return userRepository.createUser({ fullName, email, passwordHash, role });
   }
 
   /**

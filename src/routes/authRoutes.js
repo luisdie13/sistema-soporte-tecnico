@@ -1,20 +1,12 @@
 import { Router } from 'express';
 import { login, register } from '../controllers/authController.js';
+import { authenticate } from '../middleware/authMiddleware.js';
 
 const router = Router();
 
-/**
- * POST /api/auth/login
- * Authenticates a user with email and password
- * Returns user data and JWT token on success
- */
 router.post('/login', login);
 
-/**
- * POST /api/auth/register
- * Registers a new support agent (L1 or L2)
- * Creates a new user account with hashed password
- */
-router.post('/register', register);
+// Requires a valid JWT — only existing agents can create new accounts
+router.post('/register', authenticate, register);
 
 export default router;

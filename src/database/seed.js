@@ -1,27 +1,26 @@
+import { config } from 'dotenv';
+import { fileURLToPath } from 'url';
+import { dirname, resolve } from 'path';
 import bcrypt from 'bcrypt';
 import pkg from 'pg';
 
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+config({ path: resolve(__dirname, '../../.env') });
+
 const { Pool } = pkg;
 
-// PostgreSQL connection pool for database seeding
 const pool = new Pool({
-  user: 'admin',
-  host: 'localhost',
-  database: 'soporte_tecnico',
-  password: 'password123',
-  port: 5433,
+  user: process.env.DB_USER,
+  host: process.env.DB_HOST,
+  database: process.env.DB_NAME,
+  password: process.env.DB_PASSWORD,
+  port: Number(process.env.DB_PORT),
 });
 
-/**
- * Utility function: hashPassword
- * Generates a salt and hashes a plain text password using bcrypt
- * @param {string} plainPassword - Plain text password to hash
- * @returns {Object} - Object containing hash and salt
- */
 async function hashPassword(plainPassword) {
-  const salt = await bcrypt.genSalt(parseInt(process.env.SALT_ROUNDS) || 12);
-  const hash = await bcrypt.hash(plainPassword, salt);
-  return { hash, salt };
+  const saltRounds = parseInt(process.env.SALT_ROUNDS) || 12;
+  return bcrypt.hash(plainPassword, saltRounds);
 }
 
 /**
@@ -54,7 +53,6 @@ async function seed() {
         full_name VARCHAR(150) NOT NULL,
         email VARCHAR(100) UNIQUE NOT NULL,
         password_hash TEXT NOT NULL,
-        password_salt TEXT NOT NULL,
         role VARCHAR(20) NOT NULL CHECK (role IN ('L1', 'L2')),
         created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
         updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
@@ -143,24 +141,19 @@ async function seed() {
     console.log('Products seeded.');
 
     // Seed users with bcrypt hashed passwords
-    const l1pass1 = await hashPassword('l1pass123');
-    const l1pass2 = await hashPassword('l1pass456');
-    const l2pass1 = await hashPassword('l2pass123');
-    const l2pass2 = await hashPassword('l2pass456');
+    const l1hash1 = await hashPassword('l1pass123');
+    const l1hash2 = await hashPassword('l1pass456');
+    const l2hash1 = await hashPassword('l2pass123');
+    const l2hash2 = await hashPassword('l2pass456');
 
     await client.query(`
-      INSERT INTO users (full_name, email, password_hash, password_salt, role) VALUES
-        ('Carlos Méndez', 'carlos.mendez@electrotech.com', $1, $2, 'L1'),
-        ('Ana García', 'ana.garcia@electrotech.com', $3, $4, 'L1'),
-        ('Roberto Fuentes', 'roberto.fuentes@electrotech.com', $5, $6, 'L2'),
-        ('María Rodríguez', 'maria.rodriguez@electrotech.com', $7, $8, 'L2')
+      INSERT INTO users (full_name, email, password_hash, role) VALUES
+        ('Carlos Méndez', 'carlos.mendez@electrotech.com', $1, 'L1'),
+        ('Ana García', 'ana.garcia@electrotech.com', $2, 'L1'),
+        ('Roberto Fuentes', 'roberto.fuentes@electrotech.com', $3, 'L2'),
+        ('María Rodríguez', 'maria.rodriguez@electrotech.com', $4, 'L2')
       ON CONFLICT (email) DO NOTHING
-    `, [
-      l1pass1.hash, l1pass1.salt,
-      l1pass2.hash, l1pass2.salt,
-      l2pass1.hash, l2pass1.salt,
-      l2pass2.hash, l2pass2.salt,
-    ]);
+    `, [l1hash1, l1hash2, l2hash1, l2hash2]);
     console.log('Users seeded.');
 
     await client.query('COMMIT');

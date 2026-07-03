@@ -43,17 +43,6 @@ class CustomerRepository {
     return rows[0];
   }
 
-  /**
-   * Repository method: softDelete
-   * Soft-deletes a customer by setting deleted_at timestamp (does not remove from database)
-   * @param {string} nit - Customer NIT
-   */
-  async softDelete(nit) {
-    await pool.query(
-      'UPDATE customers SET deleted_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP WHERE nit = $1',
-      [nit]
-    );
-  }
 }
 
 export default new CustomerRepository();

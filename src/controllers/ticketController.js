@@ -1,4 +1,6 @@
 import ticketService from '../services/TicketService.js';
+import commentRepository from '../repositories/commentRepository.js';
+import pdfService from '../services/PdfService.js';
 
 /**
  * Controller: getAllTickets
@@ -112,6 +114,21 @@ export async function deleteTicket(req, res) {
   try {
     await ticketService.softDelete(req.params.id);
     res.json({ message: 'Ticket removed' });
+  } catch (err) {
+    res.status(404).json({ message: err.message });
+  }
+}
+
+export async function downloadReport(req, res) {
+  try {
+    const ticket = await ticketService.getById(req.params.id);
+    const comments = await commentRepository.findByTicket(req.params.id);
+    const buffer = await pdfService.generateTicketReport(ticket, comments);
+
+    const shortId = req.params.id.split('-')[0].toUpperCase();
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="ticket-${shortId}.pdf"`);
+    res.send(buffer);
   } catch (err) {
     res.status(404).json({ message: err.message });
   }

@@ -1,5 +1,6 @@
 import ticketRepository from '../repositories/ticketRepository.js';
 import productRepository from '../repositories/productRepository.js';
+import userRepository from '../repositories/userRepository.js';
 
 class TicketService {
   /**
@@ -59,8 +60,8 @@ class TicketService {
       throw new Error('L2 agents can only modify escalated tickets');
     }
 
-    // Validate status is one of the allowed values
-    const validStatuses = ['OPEN', 'IN_PROGRESS', 'ESCALATED', 'CLOSED'];
+    // ESCALATED is set only by the dedicated /escalate endpoint
+    const validStatuses = ['OPEN', 'IN_PROGRESS', 'CLOSED'];
     if (!validStatuses.includes(status)) throw new Error('Invalid status');
 
     return ticketRepository.updateStatus(ticketId, status);
@@ -94,6 +95,10 @@ class TicketService {
   async assignUser(ticketId, userId) {
     const ticket = await ticketRepository.findById(ticketId);
     if (!ticket) throw new Error('Ticket not found');
+
+    const user = await userRepository.findById(userId);
+    if (!user) throw new Error('User not found');
+
     return ticketRepository.assignUser(ticketId, userId);
   }
 

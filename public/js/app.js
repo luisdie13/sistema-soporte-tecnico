@@ -416,7 +416,8 @@ async function openTicketDetail(ticketId) {
     renderTicketDetail(ticket);
     loadComments(ticketId);
   } catch (err) {
-    document.getElementById('detail-subject').textContent = 'Error loading ticket';
+    console.error('openTicketDetail error:', err);
+    document.getElementById('detail-subject').textContent = 'Error loading ticket: ' + err.message;
   }
 }
 
@@ -452,16 +453,20 @@ function renderTicketDetail(ticket) {
 
   document.getElementById('status-select').value = ticket.status;
 
-  // Build action buttons based on role and ticket state
-  const actionsDiv = document.getElementById('detail-actions');
-  actionsDiv.innerHTML = '';
+  // Wire up PDF download button (always visible, defined in HTML)
+  document.getElementById('pdf-report-btn').onclick = () => downloadTicketReport(ticket.ticket_id);
+
+  // Show escalate button only for L1 on level-1 open tickets
+  const existingEscalate = document.getElementById('escalate-btn');
+  if (existingEscalate) existingEscalate.remove();
 
   if (currentUser.role === 'L1' && ticket.current_level === 1 && ticket.status !== 'CLOSED') {
     const btn = document.createElement('button');
+    btn.id = 'escalate-btn';
     btn.className = 'btn btn-escalate';
     btn.textContent = '⬆ Escalate to L2';
     btn.addEventListener('click', () => escalateTicket(ticket.ticket_id));
-    actionsDiv.appendChild(btn);
+    document.getElementById('detail-actions').insertBefore(btn, document.getElementById('pdf-report-btn'));
   }
 
   // Show or hide status change card based on permissions
@@ -574,6 +579,31 @@ document.getElementById('register-form').addEventListener('submit', async (e) =>
     showError('register-error', err.message);
   }
 });
+
+// =========================================================
+// PDF Report Download
+// =========================================================
+
+async function downloadTicketReport(ticketId) {
+  try {
+    const res = await fetch(`${API}/tickets/${ticketId}/report`, {
+      headers: { Authorization: `Bearer ${getToken()}` },
+    });
+    if (!res.ok) throw new Error('Could not generate the report');
+
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `ticket-${ticketId.split('-')[0].toUpperCase()}.pdf`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  } catch (err) {
+    alert(err.message);
+  }
+}
 
 // =========================================================
 // Security: escape HTML to prevent XSS

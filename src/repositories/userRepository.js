@@ -35,38 +35,14 @@ class UserRepository {
    * @param {Object} data - User data including fullName, email, passwordHash, passwordSalt, role
    * @returns {Object} - Created user object
    */
-  async createUser({ fullName, email, passwordHash, passwordSalt, role }) {
+  async createUser({ fullName, email, passwordHash, role }) {
     const { rows } = await pool.query(
-      `INSERT INTO users (full_name, email, password_hash, password_salt, role)
-       VALUES ($1, $2, $3, $4, $5)
+      `INSERT INTO users (full_name, email, password_hash, role)
+       VALUES ($1, $2, $3, $4)
        RETURNING user_id, full_name, email, role, created_at`,
-      [fullName, email, passwordHash, passwordSalt, role]
+      [fullName, email, passwordHash, role]
     );
     return rows[0];
-  }
-
-  /**
-   * Repository method: softDelete
-   * Soft-deletes a user by setting deleted_at timestamp (does not remove from database)
-   * @param {string} userId - User ID (UUID)
-   */
-  async softDelete(userId) {
-    await pool.query(
-      'UPDATE users SET deleted_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP WHERE user_id = $1',
-      [userId]
-    );
-  }
-
-  /**
-   * Repository method: findAll
-   * Retrieves all non-deleted users sorted by full name
-   * @returns {Array} - Array of user objects
-   */
-  async findAll() {
-    const { rows } = await pool.query(
-      'SELECT user_id, full_name, email, role, created_at FROM users WHERE deleted_at IS NULL ORDER BY full_name'
-    );
-    return rows;
   }
 }
 

@@ -451,7 +451,6 @@ textarea { resize: vertical; }
   flex-wrap: wrap;
 }
 
-.ticket-card-meta span::before { content: ''; }
 
 /* =========================================================
    Ticket Detail

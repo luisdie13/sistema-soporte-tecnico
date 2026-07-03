@@ -8,6 +8,7 @@ import {
   escalateTicket,
   assignTicket,
   deleteTicket,
+  downloadReport,
 } from '../controllers/ticketController.js';
 import { getComments, createComment } from '../controllers/commentController.js';
 
@@ -57,6 +58,12 @@ router.patch('/:id/assign', assignTicket);
  * Soft-deletes a ticket (marks as deleted without removing from database)
  */
 router.delete('/:id', deleteTicket);
+
+/**
+ * GET /api/tickets/:id/report
+ * Generates and downloads a PDF report for a ticket
+ */
+router.get('/:id/report', downloadReport);
 
 /**
  * GET /api/tickets/:ticketId/comments

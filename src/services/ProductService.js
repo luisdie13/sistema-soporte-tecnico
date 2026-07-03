@@ -25,18 +25,6 @@ class ProductService {
   }
 
   /**
-   * Service method: getById
-   * Retrieves a single product by ID
-   * @param {string} productId - Product ID
-   * @returns {Object} - Product object
-   */
-  async getById(productId) {
-    const product = await productRepository.findById(productId);
-    if (!product) throw new Error('Product not found');
-    return product;
-  }
-
-  /**
    * Service method: create
    * Creates a new product for a customer after validating customer exists
    * @param {Object} data - Product data including nitCustomer, productName, description

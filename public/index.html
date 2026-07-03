@@ -185,7 +185,9 @@
       <div id="view-ticket-detail" class="view hidden">
         <div class="view-header">
           <button class="btn btn-ghost" onclick="showView('dashboard')">← Back</button>
-          <div id="detail-actions" class="header-actions"></div>
+          <div id="detail-actions" class="header-actions">
+            <button id="pdf-report-btn" class="btn btn-ghost">⬇ Download Report</button>
+          </div>
         </div>
 
         <div class="detail-layout">
@@ -238,7 +240,6 @@
               <select id="status-select" class="select-input">
                 <option value="OPEN">Open</option>
                 <option value="IN_PROGRESS">In Progress</option>
-                <option value="ESCALATED">Escalated</option>
                 <option value="CLOSED">Closed</option>
               </select>
               <button id="save-status-btn" class="btn btn-primary btn-full" style="margin-top:8px">Save Status</button>
@@ -250,6 +251,6 @@
     </main>
   </div>
 
-  <script src="js/app.js"></script>
+  <script src="js/app.js?v=3"></script>
 </body>
 </html>
